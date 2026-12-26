@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Property Images | Real Estate Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7f6;
+            font-family: Arial, sans-serif;
+            color: #26352f;
+        }
+
+        .topbar {
+            background: #123f32;
+            color: white;
+            padding: 16px 28px;
+        }
+
+        .topbar a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .page-container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 18px;
+        }
+
+        .page-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .btn-green {
+            background: #198754;
+            color: white;
+            border: none;
+        }
+
+        .btn-green:hover {
+            background: #146c43;
+            color: white;
+        }
+
+        .upload-area {
+            border: 2px dashed #a9c9b9;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            background: #f8fbf9;
+        }
+
+        .preview-grid, .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .preview-card, .gallery-card {
+            border: 1px solid #e3eae6;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .preview-card img, .gallery-card img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+        }
+
+        .preview-info, .gallery-info {
+            padding: 12px;
+        }
+
+        .primary-badge {
+            background: #198754;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 576px) {
+            .page-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Real Estate Admin</h5>
+
+    <form th:action="@{/admin/logout}" method="post">
+        <button type="submit" class="btn btn-outline-light btn-sm">
+            Logout
+        </button>
+    </form>
+</header>
+
+<div class="page-container">
+
+    <a th:href="@{/admin/properties}"
+       class="btn btn-outline-secondary btn-sm mb-3">
+        ← Back to Properties
+    </a>
+
+    <div class="mb-4">
+        <h3 class="fw-bold">Manage Property Images</h3>
+        <p class="text-muted mb-0">
+            Property:
+            <strong th:text="${property.title}"></strong>
+            |
+            Code:
+            <strong th:text="${property.propertyCode}"></strong>
+        </p>
+    </div>
+
+    <!-- Success and Error Messages -->
+    <div th:if="${successMessage}"
+         class="alert alert-success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="alert alert-danger"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- Multiple Image Upload -->
+    <div class="page-card">
+
+        <h5 class="fw-bold mb-3">Upload Property Images</h5>
+
+        <form th:action="@{/admin/properties/{id}/images/upload(id=${property.id})}"
+              method="post"
+              enctype="multipart/form-data"
+              id="uploadForm">
+
+            <div class="upload-area">
+
+                <h6 class="fw-bold">Select Multiple Images</h6>
+
+                <p class="text-muted small">
+                    Choose multiple JPG, PNG or WEBP images.
+                    Maximum 5 MB per image.
+                </p>
+
+                <input type="file"
+                       name="image"
+                       id="imageInput"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                       multiple
+                       required>
+
+                <div class="small text-muted mt-2">
+                    You can select multiple images using Ctrl or Shift.
+                </div>
+
+            </div>
+
+            <!-- Selected Image Preview -->
+            <div id="previewSection" style="display:none;">
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <h6 class="fw-bold mb-0">
+                        Selected Images
+                        (<span id="imageCount">0</span>)
+                    </h6>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            id="clearImages">
+                        Clear All
+                    </button>
+                </div>
+
+                <div class="preview-grid" id="previewGrid"></div>
+
+                <button type="submit"
+                        class="btn btn-green mt-4"
+                        id="uploadButton">
+                    Upload All Images
+                </button>
+
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Existing Image Gallery -->
+    <div class="page-card">
+
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Uploaded Images</h5>
+
+            <span class="badge bg-secondary"
+                  th:text="${#lists.size(images)} + ' Images'">
+            </span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(images)}"
+             class="text-center text-muted py-5">
+            No images uploaded yet.
+        </div>
+
+        <div class="gallery-grid" th:unless="${#lists.isEmpty(images)}">
+
+            <div class="gallery-card" th:each="image : ${images}">
+
+                <img th:src="@{'/' + ${image.imagePath}}"
+                     alt="Property Image">
+
+                <div class="gallery-info">
+
+                    <div class="mb-3">
+                        <span th:if="${image.primary}"
+                              class="primary-badge">
+                            Primary Image
+                        </span>
+                    </div>
+
+                    <div class="image-actions">
+
+                        <form th:if="${!image.primary}"
+                              th:action="@{/admin/properties/{id}/images/primary(id=${property.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="imageId"
+                                   th:value="${image.id}">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-success">
+                                Set Primary
+                            </button>
+                        </form>
+
+                        <form th:action="@{/admin/properties/{id}/images/delete(id=${property.id})}"
+                              method="post"
+                              onsubmit="return confirm('Are you sure you want to delete this image?');">
+
+                            <input type="hidden"
+                                   name="imageId"
+                                   th:value="${image.id}">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById("imageInput");
+    const previewGrid = document.getElementById("previewGrid");
+    const previewSection = document.getElementById("previewSection");
+    const imageCount = document.getElementById("imageCount");
+    const clearImages = document.getElementById("clearImages");
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadButton = document.getElementById("uploadButton");
+
+    let selectedFiles = [];
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    function updateFileInput() {
+        const dataTransfer = new DataTransfer();
+
+        selectedFiles.forEach(file => {
+            dataTransfer.items.add(file);
+        });
+
+        imageInput.files = dataTransfer.files;
+    }
+
+    function renderPreviews() {
+        previewGrid.innerHTML = "";
+
+        imageCount.textContent = selectedFiles.length;
+        previewSection.style.display =
+            selectedFiles.length > 0 ? "block" : "none";
+
+        selectedFiles.forEach((file, index) => {
+            const card = document.createElement("div");
+            card.className = "preview-card";
+
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(file);
+
+            const info = document.createElement("div");
+            info.className = "preview-info";
+
+            const name = document.createElement("div");
+            name.className = "small text-truncate mb-2";
+            name.textContent = file.name;
+            name.title = file.name;
+
+            const size = document.createElement("div");
+            size.className = "small text-muted mb-2";
+            size.textContent = (file.size / (1024 * 1024)).toFixed(2) + " MB";
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "btn btn-sm btn-outline-danger w-100";
+            removeButton.textContent = "Remove";
+
+            removeButton.addEventListener("click", () => {
+                selectedFiles.splice(index, 1);
+                updateFileInput();
+                renderPreviews();
+            });
+
+            info.appendChild(name);
+            info.appendChild(size);
+            info.appendChild(removeButton);
+
+            card.appendChild(img);
+            card.appendChild(info);
+
+            previewGrid.appendChild(card);
+        });
+    }
+
+    imageInput.addEventListener("change", function () {
+        const newFiles = Array.from(this.files);
+
+        for (const file of newFiles) {
+            if (!allowedTypes.includes(file.type)) {
+                alert(file.name + " is not a supported image.");
+                continue;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert(file.name + " exceeds the 5 MB limit.");
+                continue;
+            }
+
+            selectedFiles.push(file);
+        }
+
+        updateFileInput();
+        renderPreviews();
+    });
+
+    clearImages.addEventListener("click", function () {
+        selectedFiles = [];
+        updateFileInput();
+        renderPreviews();
+    });
+
+    uploadForm.addEventListener("submit", function (event) {
+        if (selectedFiles.length === 0) {
+            event.preventDefault();
+            alert("Please select at least one image.");
+            return;
+        }
+
+        uploadButton.disabled = true;
+        uploadButton.textContent = "Uploading...";
+    });
+</script>
+
+</body>
+</html>

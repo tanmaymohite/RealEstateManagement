@@ -1,0 +1,1145 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Property | RealEstate Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #176b52;
+            --primary-dark: #10543f;
+            --primary-light: #eaf5ef;
+            --sidebar: #153d30;
+            --sidebar-hover: #245744;
+            --dark: #172b24;
+            --text: #34443c;
+            --muted: #7b8981;
+            --border: #e8eee9;
+            --background: #f5f8f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--sidebar);
+            color: white;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 25px 23px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .sidebar-brand a {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .sidebar-brand span {
+            color: #78d0a0;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            color: #b6d1c1;
+            font-size: 11px;
+            margin-top: 5px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            padding: 23px 13px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .menu-label {
+            color: #a5c4b2;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin: 18px 0 10px;
+        }
+
+        .menu-label:first-child {
+            margin-top: 0;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d4e5da;
+            text-decoration: none;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .sidebar-link i {
+            width: 19px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: white;
+            color: var(--primary);
+            font-weight: 750;
+        }
+
+        .sidebar-bottom {
+            padding: 17px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .admin-label {
+            color: #c0d8ca;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Main Layout */
+
+        .main-wrapper {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-title {
+            color: var(--dark);
+            font-weight: 750;
+            font-size: 17px;
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-icon {
+            width: 39px;
+            height: 39px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-text strong {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+        }
+
+        .profile-text small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        /* Page Content */
+
+        .page-content {
+            padding: 30px 32px 45px;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .back-link {
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .page-heading h1 {
+            color: var(--dark);
+            font-size: 27px;
+            font-weight: 800;
+            margin: 13px 0 6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* Form Card */
+
+        .form-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            padding: 22px 26px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .header-icon {
+            width: 43px;
+            height: 43px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .form-card-header h5 {
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .form-card-header p {
+            color: var(--muted);
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
+        .form-card-body {
+            padding: 27px;
+        }
+
+        /* Form Sections */
+
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 21px;
+        }
+
+        .section-heading-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .section-heading h6 {
+            color: var(--dark);
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .section-heading small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 1px solid var(--border);
+            margin: 27px 0;
+            opacity: 1;
+        }
+
+        /* Form Controls */
+
+        .form-label {
+            color: #45564d;
+            font-size: 12px;
+            font-weight: 750;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #d14b4b;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #dce6df;
+            border-radius: 8px;
+            padding: 11px 12px;
+            font-size: 13px;
+            color: var(--text);
+            background-color: white;
+        }
+
+        .form-control::placeholder {
+            color: #a4afa8;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(23,107,82,0.10);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 115px;
+        }
+
+        .form-text {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        /* Featured Checkbox */
+
+        .featured-box {
+            background: #fffaf0;
+            border: 1px solid #f0e2bd;
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .featured-box .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            border-color: #c7b27d;
+        }
+
+        .featured-box .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .featured-box .form-check-label {
+            color: var(--dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .featured-box small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        /* Buttons */
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+            margin-top: 27px;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-size: 13px;
+            font-weight: 750;
+            transition: 0.2s;
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 11px 22px;
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover {
+            background: #f5f8f6;
+            color: var(--primary);
+        }
+
+        .alert {
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        /* Mobile */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1040;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .page-content {
+                padding: 25px 20px 35px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .topbar {
+                height: 65px;
+                padding: 0 14px;
+            }
+
+            .topbar-subtitle,
+            .profile-text {
+                display: none;
+            }
+
+            .page-content {
+                padding: 22px 14px 30px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .form-card-body {
+                padding: 19px;
+            }
+
+            .form-card-header {
+                padding: 18px;
+            }
+
+            .form-actions .btn-save,
+            .form-actions .btn-cancel {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"
+         onclick="closeSidebar()"></div>
+
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <a th:href="@{/admin/dashboard}">
+                <span>Real</span>Estate.
+            </a>
+            <small>Management Panel</small>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <div class="menu-label">MAIN MENU</div>
+
+            <a th:href="@{/admin/dashboard}" class="sidebar-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/properties}" class="sidebar-link active">
+                <i class="fa-solid fa-house"></i>
+                Properties
+            </a>
+
+            <div class="menu-label">PROPERTY MANAGEMENT</div>
+
+            <a th:href="@{/admin/locations}" class="sidebar-link">
+                <i class="fa-solid fa-location-dot"></i>
+                Locations
+            </a>
+
+            <a th:href="@{/admin/categories}" class="sidebar-link">
+                <i class="fa-solid fa-layer-group"></i>
+                Categories
+            </a>
+
+            <div class="menu-label">CUSTOMER MANAGEMENT</div>
+
+            <a th:href="@{/admin/enquiries}" class="sidebar-link">
+                <i class="fa-solid fa-envelope"></i>
+                Enquiries
+            </a>
+
+            <a th:href="@{/admin/site-visits}" class="sidebar-link">
+                <i class="fa-solid fa-calendar-check"></i>
+                Site Visits
+            </a>
+
+            <div class="menu-label">ANALYTICS</div>
+
+            <a th:href="@{/admin/reports}" class="sidebar-link">
+                <i class="fa-solid fa-chart-column"></i>
+                Reports & Analytics
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-label">
+                <i class="fa-solid fa-user-shield me-2"></i>
+                Administrator
+            </div>
+
+            <form th:action="@{/admin/logout}" method="post">
+                <button type="submit" class="logout-button">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Wrapper -->
+    <main class="main-wrapper">
+
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button type="button" class="menu-toggle"
+                        onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <div class="topbar-title">Add Property</div>
+                    <div class="topbar-subtitle">
+                        Create a new property listing
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="profile-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="profile-text">
+                    <strong>Administrator</strong>
+                    <small>Admin Panel</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Page Content -->
+        <div class="page-content">
+
+
+            <!-- Page Heading -->
+            <div class="page-heading">
+
+                <a th:href="@{/admin/properties}" class="back-link">
+                    <i class="fa-solid fa-arrow-left me-2"></i>
+                    Back to Properties
+                </a>
+
+                <h1>Add New Property</h1>
+
+                <p>
+                    Enter the property information below to create a new listing.
+                </p>
+
+            </div>
+
+
+            <!-- Error Message -->
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                <span th:text="${errorMessage}"></span>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+
+            </div>
+
+
+            <!-- Form Card -->
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <div class="header-icon">
+                        <i class="fa-solid fa-house-circle-check"></i>
+                    </div>
+
+                    <div>
+                        <h5>Property Information</h5>
+                        <p>Complete the sections below to add your property.</p>
+                    </div>
+
+                </div>
+
+
+                <div class="form-card-body">
+
+                    <form th:action="@{/admin/properties/add}" method="post">
+
+
+                        <!-- Basic Information -->
+                        <section class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-heading-icon">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </div>
+
+                                <div>
+                                    <h6>Basic Information</h6>
+                                    <small>Enter the property name and description.</small>
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <div class="col-md-8">
+
+                                    <label class="form-label">
+                                        Property Title <span class="required">*</span>
+                                    </label>
+
+                                    <input type="text"
+                                           name="title"
+                                           class="form-control"
+                                           placeholder="Example: 2 BHK Apartment in Wakad"
+                                           maxlength="150"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Category <span class="required">*</span>
+                                    </label>
+
+                                    <select name="categoryId"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">Select Category</option>
+
+                                        <option th:each="category : ${categories}"
+                                                th:value="${category.id}"
+                                                th:text="${category.name}">
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="col-12">
+
+                                    <label class="form-label">
+                                        Property Description
+                                    </label>
+
+                                    <textarea name="description"
+                                              class="form-control"
+                                              rows="4"
+                                              placeholder="Describe the property, its features and nearby facilities..."></textarea>
+
+                                    <div class="form-text">
+                                        Provide useful information to help customers understand the property.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <hr class="section-divider">
+
+
+                        <!-- Property Details -->
+                        <section class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-heading-icon">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </div>
+
+                                <div>
+                                    <h6>Property Details</h6>
+                                    <small>Specify the purpose, price and property measurements.</small>
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Property For <span class="required">*</span>
+                                    </label>
+
+                                    <select name="propertyFor"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">Select Purpose</option>
+                                        <option value="BUY">Buy / Sale</option>
+                                        <option value="RENT">Rent</option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Price (₹) <span class="required">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           name="price"
+                                           class="form-control"
+                                           min="1"
+                                           step="0.01"
+                                           placeholder="Example: 7500000"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Area (sq.ft.) <span class="required">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           name="areaSqft"
+                                           class="form-control"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="Example: 1200"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Bedrooms (BHK) <span class="required">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           name="bedrooms"
+                                           class="form-control"
+                                           min="0"
+                                           value="0"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Bathrooms <span class="required">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           name="bathrooms"
+                                           class="form-control"
+                                           min="0"
+                                           value="0"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-4">
+
+                                    <label class="form-label">
+                                        Balconies <span class="required">*</span>
+                                    </label>
+
+                                    <input type="number"
+                                           name="balconies"
+                                           class="form-control"
+                                           min="0"
+                                           value="0"
+                                           required>
+
+                                </div>
+
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">
+                                        Furnishing Status
+                                    </label>
+
+                                    <select name="furnishingStatus"
+                                            class="form-select">
+
+                                        <option value="">Select Furnishing</option>
+                                        <option value="FURNISHED">Furnished</option>
+                                        <option value="SEMI_FURNISHED">Semi-Furnished</option>
+                                        <option value="UNFURNISHED">Unfurnished</option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <hr class="section-divider">
+
+
+                        <!-- Property Location -->
+                        <section class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-heading-icon">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+
+                                <div>
+                                    <h6>Property Location</h6>
+                                    <small>Select the area where the property is located.</small>
+                                </div>
+
+                            </div>
+
+
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">
+                                        Area / Locality <span class="required">*</span>
+                                    </label>
+
+                                    <select name="locationId"
+                                            class="form-select"
+                                            required>
+
+                                        <option value="">Select Area</option>
+
+                                        <option th:each="location : ${locations}"
+                                                th:value="${location.id}"
+                                                th:text="${location.name + ' - ' + location.parent.name}">
+                                        </option>
+
+                                    </select>
+
+                                    <div class="form-text">
+                                        Select an area under its respective city.
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <hr class="section-divider">
+
+
+                        <!-- Additional Settings -->
+                        <section class="form-section">
+
+                            <div class="section-heading">
+
+                                <div class="section-heading-icon">
+                                    <i class="fa-solid fa-star"></i>
+                                </div>
+
+                                <div>
+                                    <h6>Additional Settings</h6>
+                                    <small>Choose whether this property should be featured.</small>
+                                </div>
+
+                            </div>
+
+
+                            <div class="featured-box">
+
+                                <div class="form-check">
+
+                                    <input type="hidden"
+                                           name="_featured"
+                                           value="on">
+
+                                    <input type="checkbox"
+                                           name="featured"
+                                           value="true"
+                                           class="form-check-input"
+                                           id="featured">
+
+                                    <label class="form-check-label"
+                                           for="featured">
+
+                                        <i class="fa-solid fa-star me-1"
+                                           style="color:#bd8c27"></i>
+
+                                        Mark this property as Featured
+
+                                    </label>
+
+                                    <small>
+                                        Featured properties can be highlighted on the customer homepage.
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </section>
+
+
+                        <!-- Buttons -->
+                        <div class="form-actions">
+
+                            <button type="submit" class="btn-save">
+                                <i class="fa-solid fa-floppy-disk me-2"></i>
+                                Save Property
+                            </button>
+
+                            <a th:href="@{/admin/properties}" class="btn-cancel">
+                                <i class="fa-solid fa-xmark me-2"></i>
+                                Cancel
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- Footer -->
+            <div class="page-footer">
+                © 2026 RealEstate Management System. All rights reserved.
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Sidebar Toggle -->
+    <script>
+
+        function toggleSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.toggle("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.toggle("show");
+
+        }
+
+        function closeSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.remove("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.remove("show");
+
+        }
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Enquiries | Real Estate Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #176b45;
+            --primary-dark: #104b32;
+            --sidebar-bg: #123c2c;
+            --sidebar-hover: #20563f;
+            --page-bg: #f4f7f5;
+            --text-dark: #26352d;
+            --muted: #84928a;
+            --border: #e7ede9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page-bg);
+            font-family: Arial, sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 25px 16px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            font-size: 20px;
+            font-weight: 700;
+            padding: 5px 12px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            margin-bottom: 25px;
+        }
+
+        .brand i {
+            color: #79d6a2;
+            margin-right: 8px;
+        }
+
+        .sidebar-label {
+            color: #a6c2b3;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #d5e5dc;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .sidebar a.active {
+            border-left: 3px solid #79d6a2;
+        }
+
+        .sidebar a i {
+            font-size: 17px;
+        }
+
+        .sidebar-logout {
+            position: absolute;
+            bottom: 22px;
+            left: 16px;
+            right: 16px;
+        }
+
+        .sidebar-logout button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #ffd0d0;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .sidebar-logout button:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Main area */
+        .main-wrapper {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 70px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .topbar-title {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .admin-label {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-weight: 700;
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        /* Enquiry card */
+        .content-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.035);
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-heading h5 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .count-badge {
+            background: #e6f4ec;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 20px;
+        }
+
+        /* Table */
+        .table-responsive {
+            border-radius: 9px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            font-size: 13px;
+        }
+
+        .table thead th {
+            background: #f2f6f3;
+            color: #53645a;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 700;
+            padding: 15px 12px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody td {
+            padding: 15px 12px;
+            vertical-align: middle;
+            border-color: #edf1ee;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fcfa;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: #293b30;
+        }
+
+        .property-code {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .message-cell {
+            min-width: 200px;
+            max-width: 280px;
+            overflow-wrap: anywhere;
+            color: #65736a;
+            line-height: 1.5;
+        }
+
+        .contact-info {
+            white-space: nowrap;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-new {
+            background: #fff0ed;
+            color: #cf4939;
+        }
+
+        .status-contacted {
+            background: #fff5dc;
+            color: #a87512;
+        }
+
+        .status-closed {
+            background: #e5f5eb;
+            color: #187447;
+        }
+
+        /* Update form */
+        .status-form {
+            min-width: 195px;
+        }
+
+        .status-form .form-select {
+            min-width: 110px;
+            border-color: #dfe8e2;
+            font-size: 12px;
+        }
+
+        .status-form .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.15rem rgba(23,107,69,0.12);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 12px;
+            padding: 7px 12px;
+            border-radius: 6px;
+        }
+
+        .btn-save:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .alert {
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: none;
+            font-size: 23px;
+            color: var(--primary);
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .mobile-menu-btn {
+                display: inline-block;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-heading h2 {
+                font-size: 21px;
+            }
+
+            .content-card {
+                padding: 15px;
+            }
+
+            .admin-label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-buildings"></i> Real Estate
+    </div>
+
+    <div class="sidebar-label">Main Menu</div>
+
+    <a th:href="@{/admin/dashboard}">
+        <i class="bi bi-grid"></i> Dashboard
+    </a>
+
+    <a th:href="@{/admin/properties}">
+        <i class="bi bi-house-door"></i> Properties
+    </a>
+
+    <a th:href="@{/admin/locations}">
+        <i class="bi bi-geo-alt"></i> Locations
+    </a>
+
+    <a th:href="@{/admin/categories}">
+        <i class="bi bi-tags"></i> Categories
+    </a>
+
+    <a th:href="@{/admin/enquiries}" class="active">
+        <i class="bi bi-chat-left-text"></i> Enquiries
+    </a>
+
+    <a th:href="@{/admin/site-visits}">
+        <i class="bi bi-calendar-check"></i> Site Visits
+    </a>
+
+    <a th:href="@{/admin/reports}">
+        <i class="bi bi-bar-chart"></i> Reports & Analytics
+    </a>
+
+    <div class="sidebar-logout">
+        <form th:action="@{/admin/logout}" method="post">
+            <button type="submit">
+                <i class="bi bi-box-arrow-left me-2"></i> Logout
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+<!-- Main Wrapper -->
+<div class="main-wrapper">
+
+    <!-- Topbar -->
+    <header class="topbar">
+
+        <div class="d-flex align-items-center gap-3">
+            <button class="mobile-menu-btn" type="button"
+                    onclick="toggleSidebar()">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <span class="topbar-title">Enquiry Management</span>
+        </div>
+
+        <div class="admin-label">
+            <i class="bi bi-person-circle me-1"></i>
+            Administrator
+        </div>
+
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Page Heading -->
+        <div class="page-heading">
+
+            <div>
+                <h2>Customer Enquiries</h2>
+                <p>Manage and track enquiries submitted by customers.</p>
+            </div>
+
+            <a th:href="@{/admin/dashboard}"
+               class="btn btn-outline-success btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- Success Message -->
+        <div th:if="${successMessage}"
+             class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}"></span>
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Error Message -->
+        <div th:if="${errorMessage}"
+             class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            <span th:text="${errorMessage}"></span>
+
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Enquiries Card -->
+        <section class="content-card">
+
+            <div class="card-heading">
+
+                <h5>
+                    <i class="bi bi-chat-square-text me-2"
+                       style="color: var(--primary);"></i>
+                    All Enquiries
+                </h5>
+
+                <span class="count-badge"
+                      th:text="${#lists.size(enquiries)} + ' Enquiries'">
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Contact</th>
+                        <th>Property</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="enquiry : ${enquiries}">
+
+                        <td class="text-muted"
+                            th:text="${enquiry.id}">
+                        </td>
+
+                        <td class="text-nowrap"
+                            th:text="${#temporals.format(enquiry.createdAt, 'dd-MM-yyyy HH:mm')}">
+                        </td>
+
+                        <td>
+                            <div class="customer-name"
+                                 th:text="${enquiry.customerName}">
+                            </div>
+                        </td>
+
+                        <td class="contact-info">
+
+                            <div>
+                                <i class="bi bi-telephone me-1 text-muted"></i>
+                                <span th:text="${enquiry.phone}"></span>
+                            </div>
+
+                            <small class="text-muted">
+                                <i class="bi bi-envelope me-1"></i>
+                                <span th:text="${enquiry.email != null ? enquiry.email : 'No email'}"></span>
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <div class="property-code"
+                                 th:text="${enquiry.property.propertyCode}">
+                            </div>
+
+                            <small class="text-muted"
+                                   th:text="${enquiry.property.title}">
+                            </small>
+
+                        </td>
+
+                        <td class="message-cell"
+                            th:text="${enquiry.message}">
+                        </td>
+
+                        <td>
+
+                            <span class="status-badge"
+                                  th:classappend="${enquiry.status == 'NEW' ? 'status-new' :
+                                      (enquiry.status == 'CONTACTED' ? 'status-contacted' : 'status-closed')}"
+                                  th:text="${enquiry.status}">
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <form th:action="@{/admin/enquiries/update-status}"
+                                  method="post"
+                                  class="d-flex gap-2 status-form">
+
+                                <input type="hidden"
+                                       name="id"
+                                       th:value="${enquiry.id}">
+
+                                <select name="status"
+                                        class="form-select form-select-sm">
+
+                                    <option value="NEW"
+                                            th:selected="${enquiry.status == 'NEW'}">
+                                        New
+                                    </option>
+
+                                    <option value="CONTACTED"
+                                            th:selected="${enquiry.status == 'CONTACTED'}">
+                                        Contacted
+                                    </option>
+
+                                    <option value="CLOSED"
+                                            th:selected="${enquiry.status == 'CLOSED'}">
+                                        Closed
+                                    </option>
+
+                                </select>
+
+                                <button type="submit" class="btn btn-save">
+                                    <i class="bi bi-check2 me-1"></i> Save
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- Empty State -->
+                    <tr th:if="${#lists.isEmpty(enquiries)}">
+
+                        <td colspan="8" class="text-center py-5">
+
+                            <i class="bi bi-inbox fs-1 d-block mb-2"
+                               style="color: #aab8af;"></i>
+
+                            <div class="fw-semibold text-muted">
+                                No enquiries found
+                            </div>
+
+                            <small class="text-muted">
+                                Customer enquiries will appear here.
+                            </small>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('show');
+    }
+</script>
+
+</body>
+</html>

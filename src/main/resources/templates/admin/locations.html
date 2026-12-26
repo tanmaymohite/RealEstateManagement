@@ -1,0 +1,453 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Locations | Real Estate Admin</title>
+
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+
+<style>
+:root {
+	--green: #198754;
+	--dark-green: #123f32;
+	--bg: #f4f7f6;
+	--text: #26352f;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: Arial, sans-serif;
+}
+
+.sidebar {
+	width: 250px;
+	position: fixed;
+	inset: 0 auto 0 0;
+	background: var(--dark-green);
+	padding: 25px 15px;
+	color: white;
+	z-index: 1000;
+}
+
+.brand {
+	font-size: 21px;
+	font-weight: 700;
+	padding: 0 12px 30px;
+}
+
+.sidebar a {
+	display: block;
+	color: #d5e5dc;
+	text-decoration: none;
+	padding: 12px 14px;
+	border-radius: 8px;
+	margin-bottom: 6px;
+	font-size: 14px;
+}
+
+.sidebar a:hover, .sidebar a.active {
+	background: #23634e;
+	color: white;
+}
+
+.main {
+	margin-left: 250px;
+	min-height: 100vh;
+}
+
+.topbar {
+	height: 72px;
+	background: white;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 30px;
+	border-bottom: 1px solid #e9eeeb;
+}
+
+.content {
+	padding: 30px;
+	max-width: 1450px;
+	margin: auto;
+}
+
+.page-card {
+	background: white;
+	border-radius: 14px;
+	padding: 25px;
+	box-shadow: 0 3px 15px rgba(0, 0, 0, .04);
+	margin-bottom: 25px;
+}
+
+.section-title {
+	font-size: 17px;
+	font-weight: 700;
+	margin-bottom: 20px;
+}
+
+.form-label {
+	font-weight: 600;
+	font-size: 14px;
+}
+
+.form-control, .form-select {
+	padding: 11px 13px;
+	border: 1px solid #dce5df;
+	border-radius: 8px;
+}
+
+.form-control:focus, .form-select:focus {
+	border-color: var(--green);
+	box-shadow: 0 0 0 .2rem rgba(25, 135, 84, .12);
+}
+
+.btn-green {
+	background: var(--green);
+	color: white;
+	border: none;
+	padding: 11px 18px;
+	border-radius: 8px;
+}
+
+.btn-green:hover {
+	background: #146c43;
+	color: white;
+}
+
+.table thead th {
+	background: #f4f8f5;
+	color: #53645a;
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
+	padding: 15px;
+}
+
+.table tbody td {
+	padding: 15px;
+	font-size: 14px;
+}
+
+.table tbody tr:hover {
+	background: #f8fbf9;
+}
+
+.badge-city {
+	background: #dcefe5;
+	color: #176b45;
+}
+
+.badge-area {
+	background: #e3edf9;
+	color: #245a8d;
+}
+
+.badge-active {
+	background: #d9f1e2;
+	color: #167346;
+}
+
+.badge-inactive {
+	background: #eceff0;
+	color: #65716b;
+}
+
+.modal-content {
+	border: none;
+	border-radius: 14px;
+}
+
+.modal-header, .modal-footer {
+	border-color: #edf1ee;
+}
+
+@media ( max-width : 768px) {
+	.sidebar {
+		width: 100%;
+		height: auto;
+		position: relative;
+		padding: 12px;
+	}
+	.brand {
+		padding: 5px 10px 12px;
+	}
+	.sidebar nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 5px;
+	}
+	.sidebar a {
+		padding: 8px 10px;
+		margin: 0;
+	}
+	.main {
+		margin-left: 0;
+	}
+	.topbar {
+		padding: 0 15px;
+	}
+	.content {
+		padding: 18px;
+	}
+	.page-card {
+		padding: 18px;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<!-- Sidebar -->
+	<aside class="sidebar">
+		<div class="brand">Real Estate Admin</div>
+
+		<nav>
+			<a th:href="@{/admin/dashboard}">Dashboard</a> <a
+				th:href="@{/admin/properties}">Properties</a> <a
+				th:href="@{/admin/locations}" class="active">Locations</a> <a
+				th:href="@{/admin/categories}">Categories</a> <a
+				th:href="@{/admin/enquiries}">Enquiries</a> <a
+				th:href="@{/admin/site-visits}">Site Visits</a> <a
+				th:href="@{/admin/reports}">Reports & Analytics</a>
+		</nav>
+	</aside>
+
+	<!-- Main -->
+	<main class="main">
+
+		<header class="topbar">
+			<div>
+				<h5 class="fw-bold mb-0">Location Management</h5>
+				<small class="text-muted">Manage cities and areas</small>
+			</div>
+
+			<form th:action="@{/admin/logout}" method="post">
+				<button class="btn btn-outline-danger btn-sm" type="submit">
+					Logout</button>
+			</form>
+		</header>
+
+		<div class="content">
+
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<div>
+					<h3 class="fw-bold mb-1">Manage Locations</h3>
+					<p class="text-muted mb-0">Add and manage cities and their
+						areas.</p>
+				</div>
+			</div>
+
+			<!-- Messages -->
+			<div th:if="${successMessage}" class="alert alert-success"
+				th:text="${successMessage}"></div>
+
+			<div th:if="${errorMessage}" class="alert alert-danger"
+				th:text="${errorMessage}"></div>
+
+			<!-- Add Location -->
+			<div class="page-card">
+
+				<h5 class="section-title">Add New Location</h5>
+
+				<form th:action="@{/admin/locations/add}" method="post">
+
+					<div class="row g-3 align-items-end">
+
+						<div class="col-lg-5 col-md-6">
+							<label class="form-label">Location Name</label> <input
+								type="text" name="name" class="form-control"
+								placeholder="Enter city or area name" maxlength="100" required>
+						</div>
+
+						<div class="col-lg-5 col-md-6">
+							<label class="form-label">Location Type</label> <select
+								name="parentId" class="form-select">
+
+								<option value="">City (Main Location)</option>
+
+								<option th:each="city : ${cities}" th:value="${city.id}"
+									th:text="${city.name}"></option>
+
+							</select> <small class="text-muted"> Select a city to add an area
+								under it. </small>
+						</div>
+
+						<div class="col-lg-2 col-md-12">
+							<button type="submit" class="btn btn-green w-100">+ Add
+								Location</button>
+						</div>
+
+					</div>
+				</form>
+			</div>
+
+			<!-- Locations Table -->
+			<div class="page-card">
+
+				<div class="d-flex justify-content-between align-items-center mb-3">
+					<h5 class="section-title mb-0">All Locations</h5>
+
+					<span class="badge bg-light text-dark border"
+						th:text="${#lists.size(locations)} + ' Locations'"> </span>
+				</div>
+
+				<div class="table-responsive">
+
+					<table class="table table-hover align-middle mb-0">
+
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Location Name</th>
+								<th>Type</th>
+								<th>Parent City</th>
+								<th>Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+
+						<tbody>
+
+							<tr th:each="location : ${locations}">
+
+								<td class="text-muted" th:text="${location.id}"></td>
+
+								<td class="fw-semibold" th:text="${location.name}"></td>
+
+								<td><span th:if="${location.parent == null}"
+									class="badge badge-city rounded-pill px-3 py-2"> City </span> <span
+									th:if="${location.parent != null}"
+									class="badge badge-area rounded-pill px-3 py-2"> Area </span></td>
+
+								<td><span th:if="${location.parent != null}"
+									th:text="${location.parent.name}"> </span> <span
+									th:if="${location.parent == null}" class="text-muted"> —
+								</span></td>
+
+								<td><span th:if="${location.active}"
+									class="badge badge-active rounded-pill px-3 py-2">
+										Active </span> <span th:unless="${location.active}"
+									class="badge badge-inactive rounded-pill px-3 py-2">
+										Inactive </span></td>
+
+								<td>
+
+									<div class="d-flex gap-2 flex-wrap">
+
+										<!-- Edit -->
+										<button type="button" class="btn btn-sm btn-outline-success"
+											th:attr="data-id=${location.id},
+                     data-name=${location.name}"
+											onclick="editLocation(this)">Edit</button>
+
+										<!-- Deactivate -->
+										<form th:if="${location.active}"
+											th:action="@{/admin/locations/deactivate}" method="post"
+											onsubmit="return confirm('Deactivate this location?');">
+
+											<input type="hidden" name="id" th:value="${location.id}">
+
+											<button type="submit" class="btn btn-sm btn-outline-warning">
+												Deactivate</button>
+										</form>
+
+										<!-- Permanent Delete -->
+										<form th:action="@{/admin/locations/delete}" method="post"
+											onsubmit="return confirm('WARNING: This will permanently delete this location from the database. Continue?');">
+
+											<input type="hidden" name="id" th:value="${location.id}">
+
+											<button type="submit" class="btn btn-sm btn-outline-danger">
+												Delete</button>
+										</form>
+
+									</div>
+
+								</td>
+
+							</tr>
+
+							<tr th:if="${#lists.isEmpty(locations)}">
+								<td colspan="6" class="text-center text-muted py-5">No
+									locations added yet.</td>
+							</tr>
+
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+		</div>
+	</main>
+
+	<!-- Edit Location Modal -->
+	<div class="modal fade" id="editLocationModal" tabindex="-1"
+		aria-hidden="true">
+
+		<div class="modal-dialog modal-dialog-centered">
+
+			<div class="modal-content">
+
+				<form th:action="@{/admin/locations/update}" method="post">
+
+					<div class="modal-header">
+						<h5 class="modal-title fw-bold">Edit Location</h5>
+
+						<button type="button" class="btn-close" data-bs-dismiss="modal">
+						</button>
+					</div>
+
+					<div class="modal-body">
+
+						<input type="hidden" name="id" id="editLocationId"> <label
+							class="form-label">Location Name</label> <input type="text"
+							name="name" id="editLocationName" class="form-control"
+							maxlength="100" required>
+
+					</div>
+
+					<div class="modal-footer">
+
+						<button type="button" class="btn btn-light"
+							data-bs-dismiss="modal">Cancel</button>
+
+						<button type="submit" class="btn btn-green">Save Changes
+						</button>
+
+					</div>
+
+				</form>
+
+			</div>
+		</div>
+	</div>
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+	<script>
+    function editLocation(button) {
+
+        const id = button.getAttribute("data-id");
+        const name = button.getAttribute("data-name");
+
+        document.getElementById("editLocationId").value = id;
+        document.getElementById("editLocationName").value = name;
+
+        const modal = new bootstrap.Modal(
+            document.getElementById("editLocationModal")
+        );
+
+        modal.show();
+    }
+</script>
+
+</body>
+</html>

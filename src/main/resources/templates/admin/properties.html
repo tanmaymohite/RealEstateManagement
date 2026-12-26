@@ -1,0 +1,1163 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Properties | RealEstate Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #176b52;
+            --primary-dark: #10543f;
+            --primary-light: #eaf5ef;
+            --sidebar: #153d30;
+            --sidebar-hover: #245744;
+            --dark: #172b24;
+            --text: #34443c;
+            --muted: #7b8981;
+            --border: #e8eee9;
+            --background: #f5f8f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--sidebar);
+            color: white;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 25px 23px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .sidebar-brand a {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .sidebar-brand span {
+            color: #78d0a0;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            color: #b6d1c1;
+            font-size: 11px;
+            margin-top: 5px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            padding: 23px 13px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .menu-label {
+            color: #a5c4b2;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin: 18px 0 10px;
+        }
+
+        .menu-label:first-child {
+            margin-top: 0;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d4e5da;
+            text-decoration: none;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .sidebar-link i {
+            width: 19px;
+            text-align: center;
+        }
+
+        .sidebar-link:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .sidebar-link.active {
+            background: white;
+            color: var(--primary);
+            font-weight: 750;
+        }
+
+        .sidebar-bottom {
+            padding: 17px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .admin-label {
+            color: #c0d8ca;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Main Layout */
+
+        .main-wrapper {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-title {
+            color: var(--dark);
+            font-weight: 750;
+            font-size: 17px;
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-icon {
+            width: 39px;
+            height: 39px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-text strong {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+        }
+
+        .profile-text small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        /* Page Content */
+
+        .page-content {
+            padding: 30px 32px 45px;
+            max-width: 1800px;
+            margin: auto;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            color: var(--dark);
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+            border-radius: 9px;
+            padding: 11px 17px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .btn-dashboard {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            border-radius: 9px;
+            padding: 11px 15px;
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Alerts */
+
+        .alert {
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        /* Table Card */
+
+        .table-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            padding: 20px 23px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .table-card-header h5 {
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .table-card-header small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .table-responsive {
+            padding: 8px 16px 16px;
+        }
+
+        .property-table {
+            min-width: 1250px;
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .property-table thead th {
+            background: #f7faf8;
+            color: #65756b;
+            font-size: 11px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .property-table tbody td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #edf1ee;
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        .property-table tbody tr:hover {
+            background: #fafcfb;
+        }
+
+        .property-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .property-id {
+            color: var(--muted);
+            font-weight: 650;
+        }
+
+        .property-code {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .property-title {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+            font-weight: 750;
+            max-width: 190px;
+            line-height: 1.5;
+        }
+
+        .property-meta {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .location-text {
+            min-width: 105px;
+            line-height: 1.6;
+        }
+
+        .price-text {
+            color: var(--dark);
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* Badges */
+
+        .status-badge,
+        .purpose-badge,
+        .featured-badge {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .status-available {
+            color: #207449;
+            background: #e8f5ed;
+        }
+
+        .status-sold {
+            color: #b42318;
+            background: #fdecec;
+        }
+
+        .status-rented {
+            color: #8d6415;
+            background: #fff4df;
+        }
+
+        .purpose-buy {
+            color: #176b52;
+            background: #eaf5ef;
+        }
+
+        .purpose-rent {
+            color: #8d6415;
+            background: #fff4df;
+        }
+
+        .featured-badge {
+            color: #936713;
+            background: #fff4d9;
+        }
+
+        .not-featured {
+            color: #9aa59e;
+        }
+
+        /* Status Update */
+
+        .status-form {
+            min-width: 105px;
+        }
+
+        .status-form .form-select {
+            font-size: 11px;
+            border-color: #dce6df;
+            border-radius: 7px;
+            padding: 7px 25px 7px 8px;
+            margin-bottom: 6px;
+        }
+
+        .status-form .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(23,107,82,0.1);
+        }
+
+        .btn-update {
+            width: 100%;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid #d7eadd;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .btn-update:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Action Buttons */
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 115px;
+        }
+
+        .action-buttons .btn {
+            font-size: 11px;
+            font-weight: 650;
+            padding: 7px 9px;
+            border-radius: 7px;
+        }
+
+        .btn-edit {
+            background: #fff4df;
+            color: #916512;
+            border: 1px solid #f4e2b8;
+        }
+
+        .btn-edit:hover {
+            background: #f0d99e;
+            color: #60450e;
+        }
+
+        .btn-images {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid #d7eadd;
+        }
+
+        .btn-images:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fff0ef;
+            color: #b42318;
+            border: 1px solid #f3d7d5;
+        }
+
+        .btn-delete:hover {
+            background: #b42318;
+            color: white;
+        }
+
+        .no-action {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* Empty State */
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px !important;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #b9c9be;
+            margin-bottom: 15px;
+        }
+
+        .empty-state strong {
+            display: block;
+            color: var(--dark);
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .empty-state span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* Footer */
+
+        .page-footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        /* Mobile */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1040;
+        }
+
+        @media (max-width: 991px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .page-content {
+                padding: 25px 20px 35px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .topbar {
+                height: 65px;
+                padding: 0 14px;
+            }
+
+            .topbar-subtitle,
+            .profile-text {
+                display: none;
+            }
+
+            .page-content {
+                padding: 22px 14px 30px;
+            }
+
+            .page-heading h1 {
+                font-size: 22px;
+            }
+
+            .page-heading-actions {
+                width: 100%;
+            }
+
+            .page-heading-actions a {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"
+         onclick="closeSidebar()"></div>
+
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <a th:href="@{/admin/dashboard}">
+                <span>Real</span>Estate.
+            </a>
+            <small>Management Panel</small>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <div class="menu-label">MAIN MENU</div>
+
+            <a th:href="@{/admin/dashboard}" class="sidebar-link">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/properties}" class="sidebar-link active">
+                <i class="fa-solid fa-house"></i>
+                Properties
+            </a>
+
+            <div class="menu-label">PROPERTY MANAGEMENT</div>
+
+            <a th:href="@{/admin/locations}" class="sidebar-link">
+                <i class="fa-solid fa-location-dot"></i>
+                Locations
+            </a>
+
+            <a th:href="@{/admin/categories}" class="sidebar-link">
+                <i class="fa-solid fa-layer-group"></i>
+                Categories
+            </a>
+
+            <div class="menu-label">CUSTOMER MANAGEMENT</div>
+
+            <a th:href="@{/admin/enquiries}" class="sidebar-link">
+                <i class="fa-solid fa-envelope"></i>
+                Enquiries
+            </a>
+
+            <a th:href="@{/admin/site-visits}" class="sidebar-link">
+                <i class="fa-solid fa-calendar-check"></i>
+                Site Visits
+            </a>
+
+            <div class="menu-label">ANALYTICS</div>
+
+            <a th:href="@{/admin/reports}" class="sidebar-link">
+                <i class="fa-solid fa-chart-column"></i>
+                Reports & Analytics
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-label">
+                <i class="fa-solid fa-user-shield me-2"></i>
+                Administrator
+            </div>
+
+            <form th:action="@{/admin/logout}" method="post">
+                <button type="submit" class="logout-button">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Wrapper -->
+    <main class="main-wrapper">
+
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button type="button" class="menu-toggle"
+                        onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <div class="topbar-title">Property Management</div>
+                    <div class="topbar-subtitle">
+                        Manage your property listings
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="admin-profile">
+
+                <div class="profile-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="profile-text">
+                    <strong>Administrator</strong>
+                    <small>Admin Panel</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Page Content -->
+        <div class="page-content">
+
+
+            <!-- Page Heading -->
+            <div class="page-heading">
+
+                <div>
+                    <h1>Property Management</h1>
+                    <p>Add, view and manage your property listings.</p>
+                </div>
+
+                <div class="d-flex gap-2 page-heading-actions">
+
+                    <a th:href="@{/admin/dashboard}" class="btn-dashboard">
+                        <i class="fa-solid fa-arrow-left me-1"></i>
+                        Dashboard
+                    </a>
+
+                    <a th:href="@{/admin/properties/add}" class="btn-add">
+                        <i class="fa-solid fa-plus me-2"></i>
+                        Add Property
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Success Message -->
+            <div th:if="${successMessage}"
+                 class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${successMessage}"></span>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+
+            </div>
+
+
+            <!-- Error Message -->
+            <div th:if="${errorMessage}"
+                 class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="fa-solid fa-circle-exclamation me-2"></i>
+                <span th:text="${errorMessage}"></span>
+
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+
+            </div>
+
+
+            <!-- Properties Table -->
+            <section class="table-card">
+
+                <div class="table-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="fa-solid fa-building me-2"
+                               style="color:var(--primary)"></i>
+                            All Properties
+                        </h5>
+
+                        <small>View and manage your property inventory.</small>
+                    </div>
+
+                    <span class="badge rounded-pill text-bg-light border">
+                        <i class="fa-solid fa-list me-1"></i>
+                        Property Records
+                    </span>
+
+                </div>
+
+
+                <div class="table-responsive">
+
+                    <table class="table property-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Property Code</th>
+                                <th>Property Details</th>
+                                <th>Location</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Purpose</th>
+                                <th>Status</th>
+                                <th>Featured</th>
+                                <th>Update Status</th>
+                                <th>Manage Actions</th>
+                            </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                            <tr th:each="property : ${properties}">
+
+                                <!-- ID -->
+                                <td>
+                                    <span class="property-id"
+                                          th:text="${property.id}"></span>
+                                </td>
+
+
+                                <!-- Property Code -->
+                                <td>
+                                    <span class="property-code"
+                                          th:text="${property.propertyCode}"></span>
+                                </td>
+
+
+                                <!-- Property Details -->
+                                <td>
+
+                                    <span class="property-title"
+                                          th:text="${property.title}"></span>
+
+                                    <div class="property-meta">
+
+                                        <i class="fa-solid fa-bed me-1"></i>
+                                        <span th:text="${property.bedrooms}"></span>
+                                        BHK
+
+                                        <span class="mx-1">|</span>
+
+                                        <i class="fa-solid fa-ruler-combined me-1"></i>
+                                        <span th:text="${property.areaSqft}"></span>
+                                        sq.ft.
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Location -->
+                                <td>
+                                    <div class="location-text">
+
+                                        <i class="fa-solid fa-location-dot me-1"
+                                           style="color:var(--primary)"></i>
+
+                                        <span th:text="${property.location.name}"></span>,
+                                        <span th:text="${property.location.parent.name}"></span>
+
+                                    </div>
+                                </td>
+
+
+                                <!-- Category -->
+                                <td th:text="${property.category.name}"></td>
+
+
+                                <!-- Price -->
+                                <td>
+                                    <span class="price-text">
+                                        ₹<span th:text="${property.price}"></span>
+                                    </span>
+                                </td>
+
+
+                                <!-- Purpose -->
+                                <td>
+
+                                    <span th:if="${property.propertyFor == 'BUY'}"
+                                          class="purpose-badge purpose-buy">
+                                        <i class="fa-solid fa-tag me-1"></i>
+                                        Buy
+                                    </span>
+
+                                    <span th:if="${property.propertyFor == 'RENT'}"
+                                          class="purpose-badge purpose-rent">
+                                        <i class="fa-solid fa-key me-1"></i>
+                                        Rent
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Status -->
+                                <td>
+
+                                    <span th:if="${property.status == 'AVAILABLE'}"
+                                          class="status-badge status-available">
+                                        Available
+                                    </span>
+
+                                    <span th:if="${property.status == 'SOLD'}"
+                                          class="status-badge status-sold">
+                                        Sold
+                                    </span>
+
+                                    <span th:if="${property.status == 'RENTED'}"
+                                          class="status-badge status-rented">
+                                        Rented
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Featured -->
+                                <td>
+
+                                    <span th:if="${property.featured}"
+                                          class="featured-badge">
+                                        <i class="fa-solid fa-star me-1"></i>
+                                        Featured
+                                    </span>
+
+                                    <span th:unless="${property.featured}"
+                                          class="not-featured">
+                                        —
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Update Status -->
+                                <td>
+
+                                    <form th:if="${property.status == 'AVAILABLE'}"
+                                          th:action="@{/admin/properties/update-status}"
+                                          method="post"
+                                          class="status-form">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               th:value="${property.id}">
+
+                                        <select name="status"
+                                                class="form-select"
+                                                required>
+
+                                            <option value="">Select status</option>
+
+                                            <option th:if="${property.propertyFor == 'BUY'}"
+                                                    value="SOLD">
+                                                Sold
+                                            </option>
+
+                                            <option th:if="${property.propertyFor == 'RENT'}"
+                                                    value="RENTED">
+                                                Rented
+                                            </option>
+
+                                        </select>
+
+                                        <button type="submit" class="btn-update">
+                                            <i class="fa-solid fa-check me-1"></i>
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                    <span th:unless="${property.status == 'AVAILABLE'}"
+                                          class="no-action">
+                                        <i class="fa-solid fa-lock me-1"></i>
+                                        No action
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Manage Actions -->
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <!-- Edit -->
+                                        <a th:href="@{/admin/properties/edit/{id}(id=${property.id})}"
+                                           class="btn btn-edit">
+
+                                            <i class="fa-solid fa-pen-to-square me-1"></i>
+                                            Edit
+
+                                        </a>
+
+
+                                        <!-- Manage Images -->
+                                        <a th:href="@{/admin/properties/{id}/images(id=${property.id})}"
+                                           class="btn btn-images">
+
+                                            <i class="fa-solid fa-images me-1"></i>
+                                            Manage Images
+
+                                        </a>
+
+
+                                        <!-- Delete -->
+                                        <form th:action="@{/admin/properties/delete}"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this property and all its images? This action cannot be undone.');">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   th:value="${property.id}">
+
+                                            <button type="submit"
+                                                    class="btn btn-delete w-100">
+
+                                                <i class="fa-solid fa-trash me-1"></i>
+                                                Delete
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+
+                            <!-- Empty State -->
+                            <tr th:if="${#lists.isEmpty(properties)}">
+
+                                <td colspan="11" class="empty-state">
+
+                                    <i class="fa-solid fa-house-circle-xmark d-block"></i>
+
+                                    <strong>No Properties Added Yet</strong>
+
+                                    <span>
+                                        Click Add Property to create your first listing.
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Footer -->
+            <div class="page-footer">
+                © 2026 RealEstate Management System. All rights reserved.
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Sidebar Toggle -->
+    <script>
+
+        function toggleSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.toggle("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.toggle("show");
+
+        }
+
+        function closeSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.remove("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.remove("show");
+
+        }
+
+    </script>
+
+</body>
+</html>

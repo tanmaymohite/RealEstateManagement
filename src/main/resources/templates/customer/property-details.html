@@ -1,0 +1,1019 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title th:text="${property.title} + ' | RealEstate'">Property
+	Details</title>
+
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+:root {
+	--primary: #176b52;
+	--primary-dark: #10543f;
+	--primary-light: #eaf5ef;
+	--accent: #d5a84f;
+	--dark: #172b24;
+	--text: #34443c;
+	--muted: #7b8981;
+	--border: #e8eee9;
+	--background: #f8faf8;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background: var(--background);
+	color: var(--text);
+	font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Navbar */
+.navbar {
+	background: #fff;
+	border-bottom: 1px solid var(--border);
+	padding: 17px 0;
+}
+
+.navbar-brand {
+	font-size: 25px;
+	font-weight: 800;
+	letter-spacing: -0.8px;
+	color: var(--dark) !important;
+}
+
+.brand-highlight {
+	color: var(--primary);
+}
+
+.navbar .nav-link {
+	color: #45564d;
+	font-weight: 600;
+	margin-left: 18px;
+}
+
+.navbar .nav-link:hover {
+	color: var(--primary);
+}
+
+.btn-back {
+	border: 1px solid var(--primary);
+	color: var(--primary);
+	border-radius: 8px;
+	padding: 9px 16px;
+	font-size: 14px;
+	font-weight: 650;
+	text-decoration: none;
+	transition: 0.2s;
+}
+
+.btn-back:hover {
+	background: var(--primary);
+	color: #fff;
+}
+
+/* Page Header */
+.page-header {
+	background: linear-gradient(110deg, #123f30, #176b52);
+	color: #fff;
+	padding: 30px 0 35px;
+}
+
+.breadcrumb {
+	margin-bottom: 12px;
+}
+
+.breadcrumb-item, .breadcrumb-item a {
+	color: #dcece3;
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.breadcrumb-item.active {
+	color: #fff;
+}
+
+.breadcrumb-item+.breadcrumb-item::before {
+	color: #dcece3;
+}
+
+.page-header h1 {
+	font-size: 30px;
+	font-weight: 800;
+	letter-spacing: -0.6px;
+	margin: 0;
+}
+
+.page-header p {
+	color: #dcece3;
+	margin: 8px 0 0;
+	font-size: 14px;
+}
+
+/* Main Layout */
+.property-container {
+	max-width: 1150px;
+	margin: 35px auto 60px;
+}
+
+/* Gallery */
+.gallery-main {
+	background: #edf2ee;
+	border-radius: 16px;
+	overflow: hidden;
+	height: 480px;
+	border: 1px solid var(--border);
+}
+
+.property-image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.image-placeholder {
+	height: 480px;
+	background: #edf3ee;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	border-radius: 16px;
+	color: #8b9c90;
+	border: 1px solid var(--border);
+}
+
+.image-placeholder i {
+	font-size: 65px;
+	margin-bottom: 15px;
+}
+
+.gallery-thumbnail {
+	height: 115px;
+	width: 100%;
+	object-fit: cover;
+	cursor: pointer;
+	border-radius: 10px;
+	border: 2px solid transparent;
+	transition: 0.2s;
+}
+
+.gallery-thumbnail:hover, .gallery-thumbnail.active {
+	border-color: var(--primary);
+	opacity: 0.9;
+}
+
+/* Cards */
+.details-card {
+	background: #fff;
+	border: 1px solid var(--border);
+	border-radius: 15px;
+	padding: 27px;
+	margin-top: 22px;
+	box-shadow: 0 5px 18px rgba(20, 65, 45, 0.035);
+}
+
+.section-title {
+	font-size: 21px;
+	font-weight: 800;
+	color: var(--dark);
+	margin-bottom: 22px;
+}
+
+.property-title {
+	font-size: 29px;
+	font-weight: 800;
+	color: var(--dark);
+	letter-spacing: -0.6px;
+}
+
+.property-location {
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.property-location i {
+	color: var(--primary);
+	margin-right: 5px;
+}
+
+.property-price {
+	color: var(--primary);
+	font-size: 29px;
+	font-weight: 400;
+	margin: 17px 0 10px;
+}
+
+.property-code {
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.info-row {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 12px;
+	font-size: 14px;
+}
+
+.info-row strong {
+	color: var(--dark);
+}
+
+.category-badge {
+	display: inline-block;
+	background: var(--primary-light);
+	color: var(--primary);
+	font-size: 12px;
+	font-weight: 750;
+	padding: 7px 12px;
+	border-radius: 30px;
+}
+
+.status-badge {
+	display: inline-block;
+	border-radius: 30px;
+	padding: 8px 13px;
+	font-size: 12px;
+	font-weight: 750;
+}
+
+.available {
+	background: #e8f5ed;
+	color: #207449;
+}
+
+.sold {
+	background: #fdecec;
+	color: #b42318;
+}
+
+.rented {
+	background: #fff4df;
+	color: #a46b12;
+}
+
+.purpose-badge {
+	display: inline-block;
+	padding: 7px 12px;
+	background: var(--primary-light);
+	color: var(--primary);
+	border-radius: 7px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+/* Specifications */
+.specification {
+	height: 100%;
+	padding: 20px 12px;
+	background: #f7faf7;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	text-align: center;
+	transition: 0.2s;
+}
+
+.specification:hover {
+	border-color: #b6d9c5;
+	background: var(--primary-light);
+}
+
+.specification i {
+	display: block;
+	color: var(--primary);
+	font-size: 21px;
+	margin-bottom: 12px;
+}
+
+.specification strong {
+	display: block;
+	font-size: 22px;
+	font-weight: 750;
+	color: var(--dark);
+}
+
+.specification span {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.furnishing-info {
+	background: #f7faf7;
+	border-radius: 10px;
+	padding: 15px;
+	font-size: 14px;
+	margin-top: 20px;
+}
+
+/* Description */
+.description-text {
+	color: #59685f;
+	line-height: 1.8;
+	font-size: 15px;
+	white-space: pre-line;
+}
+
+/* Enquiry Form */
+.enquiry-section {
+	border-top: 4px solid var(--primary);
+}
+
+.form-label {
+	font-size: 13px;
+	font-weight: 700;
+	color: #45564d;
+	margin-bottom: 8px;
+}
+
+.form-control {
+	border: 1px solid #dce6df;
+	border-radius: 9px;
+	padding: 12px;
+	font-size: 14px;
+}
+
+.form-control:focus {
+	border-color: var(--primary);
+	box-shadow: 0 0 0 3px rgba(23, 107, 82, 0.10);
+}
+
+.optional-label {
+	font-size: 12px;
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.form-divider {
+	border-color: var(--border);
+	margin: 27px 0;
+}
+
+.btn-submit {
+	background: var(--primary);
+	border: 1px solid var(--primary);
+	color: #fff;
+	border-radius: 9px;
+	padding: 13px;
+	font-weight: 750;
+	transition: 0.2s;
+}
+
+.btn-submit:hover {
+	background: var(--primary-dark);
+	color: #fff;
+}
+
+/* Messages */
+.alert {
+	border-radius: 10px;
+}
+
+.unavailable-card {
+	background: #fff;
+	border: 1px solid var(--border);
+	border-radius: 15px;
+	padding: 30px;
+	margin-top: 22px;
+}
+
+/* Footer */
+footer {
+	background: #142c22;
+	color: #fff;
+	padding: 40px 0 20px;
+}
+
+.footer-brand {
+	font-size: 24px;
+	font-weight: 800;
+	margin-bottom: 12px;
+}
+
+.footer-brand span {
+	color: #65bd91;
+}
+
+.footer-text {
+	color: #c3d2c8;
+	font-size: 14px;
+}
+
+.footer-bottom {
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	margin-top: 25px;
+	padding-top: 18px;
+	color: #b8c9be;
+	font-size: 13px;
+	text-align: center;
+}
+
+/* Responsive */
+@media ( max-width : 768px) {
+	.gallery-main, .image-placeholder {
+		height: 300px;
+	}
+	.details-card {
+		padding: 20px;
+	}
+	.property-title {
+		font-size: 23px;
+	}
+	.property-price {
+		font-size: 25px;
+	}
+	.gallery-thumbnail {
+		height: 85px;
+	}
+}
+
+@media ( max-width : 576px) {
+	.page-header {
+		padding: 25px 0;
+	}
+	.page-header h1 {
+		font-size: 25px;
+	}
+	.property-container {
+		margin-top: 22px;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<!-- Navigation -->
+	<nav class="navbar navbar-expand-lg navbar-light sticky-top">
+		<div class="container">
+
+			<a class="navbar-brand" th:href="@{/}"> <span
+				class="brand-highlight">Real</span>Estate.
+			</a>
+
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="mainNavbar">
+
+				<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+					<li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a>
+					</li>
+
+					<li class="nav-item"><a class="nav-link"
+						th:href="@{/properties}">Properties</a></li>
+
+					<li class="nav-item"><a th:href="@{/properties}"
+						class="btn-back"> <i class="fa-solid fa-arrow-left me-2"></i>
+							Back to Properties
+					</a></li>
+				</ul>
+
+			</div>
+		</div>
+	</nav>
+
+
+	<!-- Page Header -->
+	<section class="page-header">
+		<div class="container">
+
+			<nav aria-label="breadcrumb">
+				<ol class="breadcrumb">
+					<li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+					<li class="breadcrumb-item"><a th:href="@{/properties}">Properties</a>
+					</li>
+					<li class="breadcrumb-item active">Details</li>
+				</ol>
+			</nav>
+
+			<h1>Property Details</h1>
+			<p>Explore the details and discover your next home.</p>
+
+		</div>
+	</section>
+
+
+	<!-- Main Content -->
+	<div class="container property-container">
+
+		<!-- Success Message -->
+		<div th:if="${successMessage}"
+			class="alert alert-success alert-dismissible fade show" role="alert">
+
+			<i class="fa-solid fa-circle-check me-2"></i> <span
+				th:text="${successMessage}"></span>
+
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+
+		<!-- Error Message -->
+		<div th:if="${errorMessage}"
+			class="alert alert-danger alert-dismissible fade show" role="alert">
+
+			<i class="fa-solid fa-circle-exclamation me-2"></i> <span
+				th:text="${errorMessage}"></span>
+
+			<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+		</div>
+
+
+		<!-- Property Image Gallery -->
+		<div class="mb-4">
+
+			<!-- Main Image -->
+			<div th:if="${primaryImage != null}" class="gallery-main">
+
+				<img id="mainPropertyImage" th:src="@{'/' + ${primaryImage}}"
+					th:alt="${property.title}" class="property-image">
+
+			</div>
+
+			<!-- No Image -->
+			<div th:if="${primaryImage == null}" class="image-placeholder">
+				<i class="fa-solid fa-house"></i>
+				<h5>No Property Image Available</h5>
+			</div>
+
+
+			<!-- Thumbnails -->
+			<div class="row g-3 mt-2"
+				th:if="${propertyImages != null and !propertyImages.isEmpty()}">
+
+				<div class="col-4 col-md-3" th:each="image : ${propertyImages}">
+
+					<img th:src="@{'/' + ${image.imagePath}}"
+						th:alt="${property.title}" class="gallery-thumbnail"
+						th:classappend="${image.imagePath == primaryImage ? ' active' : ''}"
+						onclick="changeMainImage(this)">
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<!-- Property Information -->
+		<div class="details-card">
+
+			<div class="d-flex justify-content-between flex-wrap gap-3">
+
+				<div>
+					<span class="category-badge mb-2"
+						th:text="${property.category.name}"> </span>
+
+					<h2 class="property-title mt-2" th:text="${property.title}">
+						Property Title</h2>
+
+					<p class="property-location mb-0">
+						<i class="fa-solid fa-location-dot"></i> <span
+							th:text="${property.location.name}"></span> - <span
+							th:text="${property.location.parent.name}"></span>
+					</p>
+				</div>
+
+
+				<!-- Status -->
+				<div>
+
+					<span class="status-badge available"
+						th:if="${property.status == 'AVAILABLE'}"> <i
+						class="fa-solid fa-circle-check me-1"></i> Available
+					</span> <span class="status-badge sold"
+						th:if="${property.status == 'SOLD'}"> Sold </span> <span
+						class="status-badge rented" th:if="${property.status == 'RENTED'}">
+						Rented </span>
+
+				</div>
+
+			</div>
+
+
+			<hr class="my-4">
+
+
+			<!-- Price -->
+			<div class="property-price">
+
+				₹<span
+					th:text="${#numbers.formatDecimal(property.price, 1, 'COMMA', 0, 'POINT')}"></span>
+
+				<small class="fs-6 text-muted"
+					th:if="${property.propertyFor == 'RENT'}"> / month </small>
+
+			</div>
+
+
+			<p class="property-code mb-4">
+				Property Code: <strong th:text="${property.propertyCode}"></strong>
+			</p>
+
+
+			<div class="row g-3">
+
+				<div class="col-sm-6">
+					<div class="info-row">
+						<strong>Category:</strong> <span
+							th:text="${property.category.name}"></span>
+					</div>
+				</div>
+
+				<div class="col-sm-6">
+					<div class="info-row align-items-center">
+						<strong>Purpose:</strong> <span class="purpose-badge"
+							th:text="${property.propertyFor == 'BUY' ? 'For Sale' : 'For Rent'}">
+						</span>
+					</div>
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<!-- Property Specifications -->
+		<div class="details-card">
+
+			<h4 class="section-title">
+				<i class="fa-solid fa-list-check me-2"
+					style="color: var(--primary);"></i> Property Specifications
+			</h4>
+
+			<div class="row g-3">
+
+				<div class="col-6 col-md-3">
+					<div class="specification">
+						<i class="fa-solid fa-bed"></i> <strong
+							th:text="${property.bedrooms}"></strong> <span>Bedrooms</span>
+					</div>
+				</div>
+
+				<div class="col-6 col-md-3">
+					<div class="specification">
+						<i class="fa-solid fa-bath"></i> <strong
+							th:text="${property.bathrooms}"></strong> <span>Bathrooms</span>
+					</div>
+				</div>
+
+				<div class="col-6 col-md-3">
+					<div class="specification">
+						<i class="fa-solid fa-building"></i> <strong
+							th:text="${property.balconies}"></strong> <span>Balconies</span>
+					</div>
+				</div>
+
+				<div class="col-6 col-md-3">
+					<div class="specification">
+						<i class="fa-solid fa-ruler-combined"></i> <strong
+							th:text="${property.areaSqft}"></strong> <span>Area
+							(Sq.ft.)</span>
+					</div>
+				</div>
+
+			</div>
+
+
+			<div class="furnishing-info">
+				<i class="fa-solid fa-couch me-2" style="color: var(--primary);"></i>
+
+				<strong>Furnishing Status:</strong> <span
+					th:text="${property.furnishingStatus != null ? property.furnishingStatus : 'Not specified'}">
+				</span>
+			</div>
+
+		</div>
+
+
+		<!-- Property Description -->
+		<div class="details-card">
+
+			<h4 class="section-title">
+				<i class="fa-solid fa-house-user me-2"
+					style="color: var(--primary);"></i> About This Property
+			</h4>
+
+			<p class="description-text"
+				th:text="${property.description != null and !property.description.isEmpty() ? property.description : 'No description available.'}">
+			</p>
+
+		</div>
+
+
+		<!-- Combined Enquiry and Site Visit Form -->
+		<div class="details-card enquiry-section" id="enquiry"
+			th:if="${property.status == 'AVAILABLE'}">
+
+			<h4 class="section-title mb-2">
+				<i class="fa-solid fa-envelope me-2" style="color: var(--primary);"></i>
+				Contact the Property Team
+			</h4>
+
+			<p class="text-muted mb-4">Interested in this property? Send us
+				an enquiry or request a site visit.</p>
+
+
+			<form id="combinedRequestForm"
+				th:action="@{/property/{id}/enquiry(id=${property.id})}"
+				method="post">
+
+
+				<!-- Customer Details -->
+				<h5 class="fw-bold mb-3">Your Details</h5>
+
+				<div class="row g-3">
+
+					<div class="col-md-6">
+
+						<label for="customerName" class="form-label"> Full Name </label> <input
+							type="text" id="customerName" name="customerName"
+							class="form-control" placeholder="Enter your full name"
+							maxlength="100" required>
+
+					</div>
+
+
+					<div class="col-md-6">
+
+						<label for="phone" class="form-label"> Phone Number </label> <input
+							type="tel" id="phone" name="phone" class="form-control"
+							placeholder="Enter phone number" maxlength="20" required>
+
+					</div>
+
+
+					<div class="col-12">
+
+						<label for="email" class="form-label"> Email <span
+							class="optional-label">(optional)</span>
+						</label> <input type="email" id="email" name="email" class="form-control"
+							placeholder="Enter your email address" maxlength="150">
+
+					</div>
+
+				</div>
+
+
+				<hr class="form-divider">
+
+
+				<!-- Enquiry Message -->
+				<h5 class="fw-bold mb-3">Your Enquiry</h5>
+
+				<div class="mb-4">
+
+					<label for="message" class="form-label"> Message </label>
+
+					<textarea id="message" name="message" class="form-control" rows="4"
+						placeholder="I'm interested in this property..." required></textarea>
+
+				</div>
+
+
+				<hr class="form-divider">
+
+
+				<!-- Optional Site Visit -->
+				<h5 class="fw-bold mb-2">
+					<i class="fa-solid fa-calendar-check me-2"
+						style="color: var(--primary);"></i> Preferred Site Visit <span
+						class="optional-label">(optional)</span>
+				</h5>
+
+				<p class="text-muted small mb-3">Want to visit this property?
+					Select your preferred date and time. Our team will contact you to
+					confirm.</p>
+
+				<div class="mb-4">
+
+					<label for="visitDateTime" class="form-label"> Select Date
+						and Time </label> <input type="datetime-local" id="visitDateTime"
+						name="visitDateTime" class="form-control">
+
+					<div class="form-text">Leave this field empty if you only
+						want to submit an enquiry.</div>
+
+				</div>
+
+
+				<!-- Submit -->
+				<button type="submit" id="submitRequestButton"
+					class="btn btn-submit w-100">
+
+					<i class="fa-solid fa-paper-plane me-2"></i> Submit Enquiry
+
+				</button>
+
+			</form>
+
+		</div>
+
+
+		<!-- Unavailable Property -->
+		<div class="unavailable-card"
+			th:if="${property.status != 'AVAILABLE'}">
+
+			<h5 class="fw-bold text-secondary">
+				<i class="fa-solid fa-circle-info me-2"></i> This property is
+				currently unavailable.
+			</h5>
+
+			<p class="text-muted mt-2">Enquiries and site visit bookings for
+				this property are currently closed.</p>
+
+			<a th:href="@{/properties}" class="btn btn-submit"> <i
+				class="fa-solid fa-house me-2"></i> Browse Other Properties
+			</a>
+
+		</div>
+
+	</div>
+
+
+	<!-- Footer -->
+	<footer>
+		<div class="container">
+
+			<div class="row gy-4">
+
+				<div class="col-md-6">
+
+					<div class="footer-brand">
+						<span>Real</span>Estate.
+					</div>
+
+					<p class="footer-text">Find your perfect place with us.
+						Discover properties that match your needs and make your next move
+						with confidence.</p>
+
+				</div>
+
+				<div class="col-md-3">
+
+					<h6 class="fw-bold mb-3">Quick Links</h6>
+
+					<p>
+						<a th:href="@{/}" class="footer-text text-decoration-none">
+							Home </a>
+					</p>
+
+					<p>
+						<a th:href="@{/properties}"
+							class="footer-text text-decoration-none"> Browse Properties </a>
+					</p>
+
+				</div>
+
+				<div class="col-md-3">
+
+					<h6 class="fw-bold mb-3">Explore</h6>
+
+					<p class="footer-text mb-2">Buy Properties</p>
+					<p class="footer-text mb-2">Rent Properties</p>
+					<p class="footer-text mb-2">Find Your Home</p>
+
+				</div>
+
+			</div>
+
+			<div class="footer-bottom">© 2026 RealEstate. All rights
+				reserved.</div>
+
+		</div>
+	</footer>
+
+
+	<!-- Bootstrap JavaScript -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+	<script>
+
+        // Change main image when thumbnail is clicked
+        function changeMainImage(thumbnail) {
+
+            const mainImage = document.getElementById("mainPropertyImage");
+
+            if (mainImage) {
+                mainImage.src = thumbnail.src;
+            }
+
+            document.querySelectorAll(".gallery-thumbnail").forEach(function (image) {
+                image.classList.remove("active");
+            });
+
+            thumbnail.classList.add("active");
+        }
+
+
+        // Set minimum date and time for site visit
+        const visitDateInput = document.getElementById("visitDateTime");
+
+        if (visitDateInput) {
+
+            const now = new Date();
+
+            now.setMinutes(
+                now.getMinutes() - now.getTimezoneOffset()
+            );
+
+            visitDateInput.min = now.toISOString().slice(0, 16);
+        }
+
+
+        // Validate combined enquiry form
+        const combinedRequestForm =
+            document.getElementById("combinedRequestForm");
+
+        if (combinedRequestForm) {
+
+            combinedRequestForm.addEventListener("submit", function (event) {
+
+                const customerName =
+                    document.getElementById("customerName");
+
+                const phone =
+                    document.getElementById("phone");
+
+                const email =
+                    document.getElementById("email");
+
+                const visitDateTime =
+                    document.getElementById("visitDateTime");
+
+
+                // Validate customer name
+                if (!customerName.value.trim()) {
+
+                    event.preventDefault();
+                    customerName.focus();
+                    customerName.reportValidity();
+
+                    return;
+                }
+
+
+                // Validate phone number
+                if (!phone.value.trim()) {
+
+                    event.preventDefault();
+                    phone.focus();
+                    phone.reportValidity();
+
+                    return;
+                }
+
+
+                // Validate email only if provided
+                if (email.value.trim() && !email.checkValidity()) {
+
+                    event.preventDefault();
+                    email.focus();
+                    email.reportValidity();
+
+                    return;
+                }
+
+
+                // Validate optional site visit date
+                if (visitDateTime.value) {
+
+                    const selectedDate = new Date(visitDateTime.value);
+                    const currentDate = new Date();
+
+                    if (selectedDate <= currentDate) {
+
+                        event.preventDefault();
+
+                        alert("Please select a future date and time for your site visit.");
+
+                        visitDateTime.focus();
+
+                        return;
+                    }
+                }
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

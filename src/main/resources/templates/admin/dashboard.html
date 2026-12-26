@@ -1,0 +1,1159 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | RealEstate</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #176b52;
+            --primary-dark: #10543f;
+            --primary-light: #eaf5ef;
+            --sidebar: #153d30;
+            --sidebar-hover: #245744;
+            --dark: #172b24;
+            --text: #34443c;
+            --muted: #7b8981;
+            --border: #e8eee9;
+            --background: #f5f8f6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 255px;
+            height: 100vh;
+            background: var(--sidebar);
+            color: #fff;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 25px 23px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .sidebar-brand a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .sidebar-brand span {
+            color: #78d0a0;
+        }
+
+        .sidebar-brand small {
+            display: block;
+            color: #b6d1c1;
+            font-size: 11px;
+            margin-top: 5px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            padding: 23px 13px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .menu-label {
+            color: #a5c4b2;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.5px;
+            padding: 0 12px;
+            margin: 18px 0 10px;
+        }
+
+        .menu-label:first-child {
+            margin-top: 0;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d4e5da;
+            text-decoration: none;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .sidebar-link i {
+            width: 19px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-link:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        .sidebar-link.active {
+            background: #fff;
+            color: var(--primary);
+            font-weight: 750;
+        }
+
+        .sidebar-bottom {
+            padding: 17px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .sidebar-bottom .admin-label {
+            color: #c0d8ca;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 1px solid rgba(255,255,255,0.25);
+            background: transparent;
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #fff;
+            color: var(--primary);
+        }
+
+        /* Main Content */
+
+        .main-wrapper {
+            margin-left: 255px;
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+
+        .topbar {
+            height: 75px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-title {
+            color: var(--dark);
+            font-weight: 750;
+            font-size: 17px;
+        }
+
+        .topbar-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile-icon {
+            width: 39px;
+            height: 39px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-text strong {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+        }
+
+        .profile-text small {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        /* Dashboard Content */
+
+        .dashboard-content {
+            padding: 30px 32px 45px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .welcome-section {
+            margin-bottom: 27px;
+        }
+
+        .welcome-section h1 {
+            color: var(--dark);
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 7px;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-section p {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* KPI Cards */
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+            height: 100%;
+            transition: 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(20,65,45,0.07);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 17px;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+        }
+
+        .icon-green {
+            color: #176b52;
+            background: #eaf5ef;
+        }
+
+        .icon-blue {
+            color: #2874b8;
+            background: #eaf3fc;
+        }
+
+        .icon-orange {
+            color: #bc7a18;
+            background: #fff4df;
+        }
+
+        .icon-red {
+            color: #bd4545;
+            background: #fdeeee;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .stat-number {
+            color: var(--dark);
+            font-size: 29px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 5px;
+        }
+
+        .stat-description {
+            color: #9aa59e;
+            font-size: 11px;
+        }
+
+        /* Section Cards */
+
+        .section-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            margin-top: 25px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .section-heading h5 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .section-heading p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 5px 0 0;
+        }
+
+        /* Breakdown Cards */
+
+        .breakdown-card {
+            background: #f8faf8;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        .breakdown-card:hover {
+            background: var(--primary-light);
+        }
+
+        .breakdown-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        .breakdown-card strong {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .number-green { color: #207449 !important; }
+        .number-red { color: #bd4545 !important; }
+        .number-blue { color: #2874b8 !important; }
+        .number-orange { color: #bc7a18 !important; }
+
+        /* Management Modules */
+
+        .module-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            text-decoration: none;
+            background: #fff;
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        .module-link:hover {
+            border-color: #a8cfb8;
+            background: #f7fbf8;
+            transform: translateY(-3px);
+        }
+
+        .module-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 17px;
+        }
+
+        .module-info strong {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .module-info small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .module-arrow {
+            margin-left: auto;
+            color: #9aa89f;
+            font-size: 12px;
+        }
+
+        /* Footer */
+
+        .dashboard-footer {
+            text-align: center;
+            padding: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        /* Mobile Sidebar */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 1040;
+        }
+
+        @media (max-width: 991px) {
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .topbar {
+                padding: 0 20px;
+            }
+
+            .dashboard-content {
+                padding: 25px 20px 35px;
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .topbar {
+                height: 65px;
+                padding: 0 14px;
+            }
+
+            .topbar-subtitle {
+                display: none;
+            }
+
+            .profile-text {
+                display: none;
+            }
+
+            .dashboard-content {
+                padding: 22px 14px 30px;
+            }
+
+            .welcome-section h1 {
+                font-size: 23px;
+            }
+
+            .stat-card {
+                padding: 17px;
+            }
+
+            .stat-number {
+                font-size: 25px;
+            }
+
+            .section-card {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"
+         onclick="closeSidebar()"></div>
+
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="adminSidebar">
+
+        <div class="sidebar-brand">
+            <a th:href="@{/admin/dashboard}">
+                <span>Real</span>Estate.
+            </a>
+            <small>Management Panel</small>
+        </div>
+
+
+        <div class="sidebar-menu">
+
+            <div class="menu-label">MAIN MENU</div>
+
+            <a th:href="@{/admin/dashboard}"
+               class="sidebar-link active">
+                <i class="fa-solid fa-chart-pie"></i>
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/properties}"
+               class="sidebar-link">
+                <i class="fa-solid fa-house"></i>
+                Properties
+            </a>
+
+
+            <div class="menu-label">PROPERTY MANAGEMENT</div>
+
+            <a th:href="@{/admin/locations}"
+               class="sidebar-link">
+                <i class="fa-solid fa-location-dot"></i>
+                Locations
+            </a>
+
+            <a th:href="@{/admin/categories}"
+               class="sidebar-link">
+                <i class="fa-solid fa-layer-group"></i>
+                Categories
+            </a>
+
+
+            <div class="menu-label">CUSTOMER MANAGEMENT</div>
+
+            <a th:href="@{/admin/enquiries}"
+               class="sidebar-link">
+                <i class="fa-solid fa-envelope"></i>
+                Enquiries
+            </a>
+
+            <a th:href="@{/admin/site-visits}"
+               class="sidebar-link">
+                <i class="fa-solid fa-calendar-check"></i>
+                Site Visits
+            </a>
+
+
+            <div class="menu-label">ANALYTICS</div>
+
+            <a th:href="@{/admin/reports}"
+               class="sidebar-link">
+                <i class="fa-solid fa-chart-column"></i>
+                Reports & Analytics
+            </a>
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-label">
+                <i class="fa-solid fa-user-shield me-2"></i>
+                Administrator
+            </div>
+
+            <form th:action="@{/admin/logout}" method="post">
+
+                <button type="submit" class="logout-button">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- Main Wrapper -->
+    <main class="main-wrapper">
+
+
+        <!-- Topbar -->
+        <header class="topbar">
+
+            <div class="d-flex align-items-center gap-3">
+
+                <button type="button"
+                        class="menu-toggle"
+                        onclick="toggleSidebar()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <div class="topbar-title">Dashboard</div>
+                    <div class="topbar-subtitle">
+                        Real Estate Management System
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="admin-profile">
+
+                <div class="profile-icon">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+
+                <div class="profile-text">
+                    <strong>Administrator</strong>
+                    <small>Admin Panel</small>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+
+
+            <!-- Welcome -->
+            <section class="welcome-section">
+
+                <h1>Welcome to Dashboard</h1>
+
+                <p>
+                    Here's an overview of your real estate business and activities.
+                </p>
+
+            </section>
+
+
+            <!-- Main Statistics -->
+            <section>
+
+                <div class="row g-3">
+
+                    <!-- Total Properties -->
+                    <div class="col-sm-6 col-xl-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-label">Total Properties</span>
+
+                                <div class="stat-icon icon-green">
+                                    <i class="fa-solid fa-house"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-number"
+                                 th:text="${totalProperties}">0</div>
+
+                            <div class="stat-description">
+                                Properties listed
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Total Enquiries -->
+                    <div class="col-sm-6 col-xl-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-label">Total Enquiries</span>
+
+                                <div class="stat-icon icon-blue">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-number"
+                                 th:text="${totalEnquiries}">0</div>
+
+                            <div class="stat-description">
+                                Customer enquiries
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Total Site Visits -->
+                    <div class="col-sm-6 col-xl-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+                                <span class="stat-label">Total Site Visits</span>
+
+                                <div class="stat-icon icon-orange">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </div>
+                            </div>
+
+                            <div class="stat-number"
+                                 th:text="${totalSiteVisits}">0</div>
+
+                            <div class="stat-description">
+                                Scheduled visits
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Property Statistics -->
+            <section class="section-card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h5>
+                            <i class="fa-solid fa-house me-2"
+                               style="color:var(--primary)"></i>
+                            Property Statistics
+                        </h5>
+
+                        <p>Overview of property availability and status</p>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>Available Properties</span>
+
+                            <strong class="number-green"
+                                    th:text="${availableProperties}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>Sold Properties</span>
+
+                            <strong class="number-red"
+                                    th:text="${soldProperties}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>Rented Properties</span>
+
+                            <strong class="number-blue"
+                                    th:text="${rentedProperties}">0</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Enquiry Statistics -->
+            <section class="section-card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h5>
+                            <i class="fa-solid fa-envelope me-2"
+                               style="color:var(--primary)"></i>
+                            Enquiry Statistics
+                        </h5>
+
+                        <p>Track customer enquiry progress</p>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>New Enquiries</span>
+
+                            <strong class="number-orange"
+                                    th:text="${newEnquiries}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>Contacted Enquiries</span>
+
+                            <strong class="number-blue"
+                                    th:text="${contactedEnquiries}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-4">
+
+                        <div class="breakdown-card">
+                            <span>Closed Enquiries</span>
+
+                            <strong class="number-green"
+                                    th:text="${closedEnquiries}">0</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Site Visit Statistics -->
+            <section class="section-card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h5>
+                            <i class="fa-solid fa-calendar-check me-2"
+                               style="color:var(--primary)"></i>
+                            Site Visit Statistics
+                        </h5>
+
+                        <p>Monitor property visit appointments</p>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+
+                        <div class="breakdown-card">
+                            <span>Pending Visits</span>
+
+                            <strong class="number-orange"
+                                    th:text="${pendingSiteVisits}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-3">
+
+                        <div class="breakdown-card">
+                            <span>Approved Visits</span>
+
+                            <strong class="number-green"
+                                    th:text="${approvedSiteVisits}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-3">
+
+                        <div class="breakdown-card">
+                            <span>Rejected Visits</span>
+
+                            <strong class="number-red"
+                                    th:text="${rejectedSiteVisits}">0</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6 col-lg-3">
+
+                        <div class="breakdown-card">
+                            <span>Completed Visits</span>
+
+                            <strong class="number-blue"
+                                    th:text="${completedSiteVisits}">0</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Management Modules -->
+            <section class="section-card">
+
+                <div class="section-heading">
+
+                    <div>
+                        <h5>
+                            <i class="fa-solid fa-grid-2 me-2"
+                               style="color:var(--primary)"></i>
+                            Management Modules
+                        </h5>
+
+                        <p>Quick access to your management sections</p>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-3">
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/properties}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-house"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Manage Properties</strong>
+                                <small>Add, edit and manage listings</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/locations}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Manage Locations</strong>
+                                <small>Manage cities and areas</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/categories}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Manage Categories</strong>
+                                <small>Manage property categories</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/enquiries}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Manage Enquiries</strong>
+                                <small>View and update enquiries</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/site-visits}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-calendar-check"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Manage Site Visits</strong>
+                                <small>Manage customer appointments</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+
+                    <div class="col-md-6 col-xl-4">
+
+                        <a th:href="@{/admin/reports}"
+                           class="module-link">
+
+                            <div class="module-icon">
+                                <i class="fa-solid fa-chart-column"></i>
+                            </div>
+
+                            <div class="module-info">
+                                <strong>Reports & Analytics</strong>
+                                <small>View business reports</small>
+                            </div>
+
+                            <i class="fa-solid fa-chevron-right module-arrow"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Footer -->
+            <div class="dashboard-footer">
+                © 2026 RealEstate Management System. All rights reserved.
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+    <!-- Sidebar Toggle -->
+    <script>
+
+        function toggleSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.toggle("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.toggle("show");
+
+        }
+
+        function closeSidebar() {
+
+            document.getElementById("adminSidebar")
+                .classList.remove("show");
+
+            document.getElementById("sidebarOverlay")
+                .classList.remove("show");
+
+        }
+
+    </script>
+
+</body>
+</html>
